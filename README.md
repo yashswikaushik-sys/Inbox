@@ -1,41 +1,45 @@
-# Inbox — Reverse-Engineering Audit Toolkit
+# Inbox
 
-A small, reusable toolkit for running a full-scope reverse-engineering audit of a
-live website or web app **before a rebuild**. It turns an ad-hoc "please analyze
-this site" request into a repeatable, three-phase engineering process with a
-fixed output contract.
+A from-spec engineering plan to build a **functional clone of an AI-powered unified inbox**
+product (modeled on [kinso.ai](https://www.kinso.ai)), plus the reusable audit toolkit that
+produced it.
 
-## Why this exists
+## 📐 The build plan — [`docs/kinso-clone/`](./docs/kinso-clone/)
 
-This repo was seeded from a reverse-engineering audit request whose **target URL
-was never supplied** (the prompt still carried a `{{PASTE_URL_HERE}}` placeholder).
-An audit is only as good as what was actually observed on the target, so rather
-than invent a site and fabricate findings, the request was converted into the
-tooling below. Point it at a real URL and it produces a real audit.
+Built FROM SPECIFICATION (marketing site + stated features), not from an observed running
+app. The four deliverables:
 
-## Contents
+1. **[Feasibility flags](./docs/kinso-clone/01-feasibility-flags.md)** — adversarially-verified
+   per-platform API feasibility. **Start here.**
+2. **[Build plan](./docs/kinso-clone/02-build-plan.md)** — architecture, monorepo file/folder
+   structure, MVP↔Phase-2 scoping, build sequence, cross-cutting concerns.
+3. **[Data schema](./docs/kinso-clone/03-data-schema.md)** — Prisma + pgvector/RLS
+   (runnable copy in [`packages/db/prisma/`](./packages/db/prisma/)).
+4. **[Connector integration notes](./docs/kinso-clone/04-connector-integration-notes.md)** —
+   per-platform API mechanics.
+
+Start with the **[overview](./docs/kinso-clone/00-overview.md)** for the tech-stack
+justification and — importantly — the access limitations that qualify the analysis.
+
+> **The headline finding:** the marketed five-platform unified inbox is **not compliantly
+> buildable**. Only **Gmail** has an official full-mailbox API. Slack is commercially gated;
+> **WhatsApp, LinkedIn, and Instagram have no official path** to a consumer's personal inbox —
+> the vendors who appear to do it use ToS-violating reverse-engineering. The recommended
+> product is a **Gmail-first AI email app** with the rest as honest roadmap.
+
+## 🔍 The audit toolkit — reusable
+
+The reusable reverse-engineering audit toolkit that framed this work:
 
 | File | Purpose |
 | --- | --- |
-| [`AUDIT-PROMPT.md`](./AUDIT-PROMPT.md) | The reusable audit prompt. Fill in the target + scope and hand it to a capable coding/browsing agent. |
-| [`REPORT-TEMPLATE.md`](./REPORT-TEMPLATE.md) | The fill-in report skeleton the audit must produce (Phase 1 recon → Phase 2 analysis → Phase 3 rebuild prompt). |
-| [`RECON-CHECKLIST.md`](./RECON-CHECKLIST.md) | The Phase 1 reconnaissance checklist as concrete, tickable items so nothing gets skipped. |
-
-## How to use
-
-1. Open [`AUDIT-PROMPT.md`](./AUDIT-PROMPT.md), replace `{{TARGET_URL}}` and
-   `{{SCOPE}}`, and give it to an agent that can fetch, render, and inspect a
-   live page (DOM, network, headers).
-2. Work top-to-bottom through [`RECON-CHECKLIST.md`](./RECON-CHECKLIST.md) during
-   Phase 1 — do not skip recon to save time.
-3. Capture output in a copy of [`REPORT-TEMPLATE.md`](./REPORT-TEMPLATE.md).
+| [`AUDIT-PROMPT.md`](./AUDIT-PROMPT.md) | Reusable three-phase audit prompt. |
+| [`RECON-CHECKLIST.md`](./RECON-CHECKLIST.md) | Phase 1 reconnaissance checklist. |
+| [`REPORT-TEMPLATE.md`](./REPORT-TEMPLATE.md) | Fill-in findings/report skeleton. |
 
 ## Ground rules (non-negotiable)
 
-- **Observe, don't guess.** Every claim must trace to something seen on the
-  target. Mark anything reconstructed from visible behavior as `[inferred]`.
-- **Never invent** an API endpoint, data field, or dependency that wasn't
-  observed.
-- **Name what you couldn't see.** Auth-gated pages and server-side logic are
-  invisible from the outside — flag them explicitly rather than filling the gap
-  with fiction.
+- **Observe, don't guess.** Every claim traces to something verifiable; reconstructed items
+  are marked `[inferred]`, and things that couldn't be verified are flagged, not invented.
+- **Never fabricate** an API endpoint, data field, or capability that wasn't observed or
+  confirmed against official docs.
